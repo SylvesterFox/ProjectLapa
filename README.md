@@ -1,4 +1,4 @@
-# UNKNOWN / CU Mod Manager
+# ProjectLapa / CU Mod Manager
 
 Desktop-приложение для безопасного управления модификациями **Casualties: Unknown**. Backend написан на Rust, интерфейс — React + TypeScript, desktop-слой — Tauri 2, локальные метаданные хранятся в SQLite.
 
