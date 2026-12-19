@@ -1,6 +1,7 @@
 import {
   Cpu,
   Disc3,
+  Download,
   Gamepad2,
   LayoutDashboard,
   PackageOpen,
@@ -8,13 +9,14 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { LoaderStatus, PageId, RuntimeState } from "../types/application";
+import type { LoaderStatus, ModWorkspace, PageId, RuntimeState } from "../types/application";
 import type { TranslationKey } from "../i18n/translations";
 
 interface SidebarProps {
   activePage: PageId;
   runtime: RuntimeState;
   loaderStatus: LoaderStatus | null;
+  modWorkspace: ModWorkspace | null;
   label: (key: TranslationKey) => string;
   onNavigate: (page: PageId) => void;
 }
@@ -22,6 +24,7 @@ interface SidebarProps {
 const navigation: { id: PageId; label: TranslationKey; icon: LucideIcon }[] = [
   { id: "overview", label: "navOverview", icon: LayoutDashboard },
   { id: "mods", label: "navMods", icon: PackageOpen },
+  { id: "downloads", label: "navDownloads", icon: Download },
   { id: "loaders", label: "navLoaders", icon: Cpu },
   { id: "profiles", label: "navProfiles", icon: SlidersHorizontal },
   { id: "game", label: "navGame", icon: Gamepad2 },
@@ -35,7 +38,7 @@ function connectionLabel(runtime: RuntimeState, label: SidebarProps["label"]): s
   return runtime.status.databaseReady ? label("statusReady") : label("statusWaiting");
 }
 
-export function Sidebar({ activePage, runtime, loaderStatus, label, onNavigate }: SidebarProps) {
+export function Sidebar({ activePage, runtime, loaderStatus, modWorkspace, label, onNavigate }: SidebarProps) {
   const isConnected = runtime.kind === "connected" && runtime.status.databaseReady;
   const gameState = runtime.kind === "connected"
     ? runtime.status.gamePath
@@ -101,6 +104,10 @@ export function Sidebar({ activePage, runtime, loaderStatus, label, onNavigate }
         <div className="sidebar-state-row">
           <span>{label("sidebarLoader")}</span>
           <span className="state-value">{loaderState}</span>
+        </div>
+        <div className="sidebar-state-row">
+          <span>{label("profileStatus")}</span>
+          <span className="state-value">{modWorkspace?.profiles.find((profile) => profile.active)?.name ?? label("statusNotScanned")}</span>
         </div>
         <div className="sidebar-version">
           <span>UNKNOWN / CU</span>

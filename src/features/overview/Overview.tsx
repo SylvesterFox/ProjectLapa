@@ -1,20 +1,23 @@
 import { ArrowUpRight, Box, Check, ChevronRight, CircleAlert, FolderCog, Layers3, RadioTower } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import type { LoaderStatus, RuntimeState, PageId } from "../../types/application";
+import type { LoaderStatus, ModWorkspace, RuntimeState, PageId } from "../../types/application";
 import type { TranslationKey } from "../../i18n/translations";
 
 interface OverviewProps {
   runtime: RuntimeState;
   loaderStatus: LoaderStatus | null;
+  modWorkspace: ModWorkspace | null;
   label: (key: TranslationKey) => string;
   onNavigate: (page: PageId) => void;
   onRetry: () => void;
 }
 
-export function Overview({ runtime, loaderStatus, label, onNavigate, onRetry }: OverviewProps) {
+export function Overview({ runtime, loaderStatus, modWorkspace, label, onNavigate, onRetry }: OverviewProps) {
   const status = runtime.kind === "connected" ? runtime.status : null;
   const loader = loaderStatus?.provider;
+  const activeProfile = modWorkspace?.profiles.find((profile) => profile.active);
+  const enabledModCount = activeProfile?.enabledModCount;
   const loaderStateKey = !loaderStatus?.gameConfigured
     ? "loaderNeedsGame"
     : loader?.installed
@@ -88,8 +91,8 @@ export function Overview({ runtime, loaderStatus, label, onNavigate, onRetry }: 
             </div>
           </div>
           <div className="metric-grid">
-            <Metric icon={<Layers3 size={15} />} label={label("installedMods")} value="—" note={label("notAvailable")} />
-            <Metric icon={<Check size={15} />} label={label("activeMods")} value="—" note={label("notAvailable")} />
+            <Metric icon={<Layers3 size={15} />} label={label("installedMods")} value={modWorkspace ? String(modWorkspace.mods.length) : "—"} note={label(modWorkspace ? "modsInLibrary" : "statusNotScanned")} />
+            <Metric icon={<Check size={15} />} label={label("activeMods")} value={enabledModCount === undefined ? "—" : String(enabledModCount)} note={activeProfile?.name ?? label("statusNotScanned")} />
             <Metric icon={<CircleAlert size={15} />} label={label("problemCount")} value="—" note={label("statusNotScanned")} />
           </div>
           <button className="panel-link" onClick={() => onNavigate("loaders")} type="button">
@@ -105,8 +108,8 @@ export function Overview({ runtime, loaderStatus, label, onNavigate, onRetry }: 
           </div>
           <div className="profile-empty-mark"><FolderCog size={24} strokeWidth={1.4} /></div>
           <div className="profile-empty-copy">
-            <h2>{label("noActiveProfile")}</h2>
-            <p>{label("profilePending")}</p>
+            <h2>{activeProfile?.name ?? label("noActiveProfile")}</h2>
+            <p>{activeProfile ? `${activeProfile.enabledModCount} / ${activeProfile.modCount} ${label("profilesEnabledMods")}` : label("profilePending")}</p>
           </div>
           <button className="panel-link" onClick={() => onNavigate("profiles")} type="button">
             {label("openProfiles")} <ChevronRight size={15} />

@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
-import { Activity, Construction } from "lucide-react";
-import type { ApplicationStatus, LoaderStatus, PageId, RuntimeState } from "../types/application";
+import type { ApplicationStatus, LoaderStatus, ModWorkspace, PageId, RuntimeState } from "../types/application";
 import type { TranslationKey } from "../i18n/translations";
 import { GameSetup } from "./game/GameSetup";
 import { LoaderControl } from "./loaders/LoaderControl";
+import { ModManager } from "./mods/ModManager";
+import { ProfileManager } from "./profiles/ProfileManager";
+import { Downloads } from "./downloads/Downloads";
 
 interface SectionPageProps {
   page: Exclude<PageId, "overview">;
@@ -15,6 +17,9 @@ interface SectionPageProps {
   onStatusChange: (status: ApplicationStatus) => void;
   loaderStatus: LoaderStatus | null;
   onLoaderStatusChange: (status: LoaderStatus) => void;
+  modWorkspace: ModWorkspace | null;
+  onModWorkspaceChange: (workspace: ModWorkspace) => void;
+  onNavigateToMods: (profileId: string) => void;
 }
 
 type SettingsPanelProps = Pick<
@@ -22,14 +27,38 @@ type SettingsPanelProps = Pick<
   "runtime" | "label" | "isSavingLanguage" | "languageError" | "onLanguageChange"
 >;
 
-const sections: Record<Exclude<PageId, "overview" | "settings">, { title: TranslationKey; body: TranslationKey; code: string }> = {
+const sections: Record<Exclude<PageId, "overview" | "settings" | "downloads">, { title: TranslationKey; body: TranslationKey; code: string }> = {
   mods: { title: "sectionModsTitle", body: "sectionModsBody", code: "MOD INVENTORY" },
   loaders: { title: "sectionLoadersTitle", body: "sectionLoadersBody", code: "LOADER PROVIDERS" },
   profiles: { title: "sectionProfilesTitle", body: "sectionProfilesBody", code: "BUILD PROFILES" },
   game: { title: "sectionGameTitle", body: "sectionGameBody", code: "GAME DETECTION" },
 };
 
-export function SectionPage({ page, runtime, label, isSavingLanguage, languageError, onLanguageChange, onStatusChange, loaderStatus, onLoaderStatusChange }: SectionPageProps) {
+export function SectionPage({ page, runtime, label, isSavingLanguage, languageError, onLanguageChange, onStatusChange, loaderStatus, onLoaderStatusChange, modWorkspace, onModWorkspaceChange, onNavigateToMods }: SectionPageProps) {
+  if (page === "downloads") {
+    return (
+      <motion.div
+        className="page-content section-page"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: "easeOut" }}
+      >
+        <div className="page-heading">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-square" /> {label("downloadsPhaseLabel")}</div>
+            <h1>{label("sectionDownloadsTitle")}</h1>
+            <p>{label("sectionDownloadsBody")}</p>
+          </div>
+          <div className="heading-coordinate">UNKNOWN<br /><span>LOCAL / CATALOGUE</span></div>
+        </div>
+        <Downloads
+          label={label}
+          initialProfileId={modWorkspace?.selectedProfileId}
+          onWorkspaceChange={onModWorkspaceChange}
+        />
+      </motion.div>
+    );
+  }
   const config = page === "settings" ? undefined : sections[page];
 
   return (
@@ -41,7 +70,7 @@ export function SectionPage({ page, runtime, label, isSavingLanguage, languageEr
     >
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="eyebrow-square" /> {label(page === "loaders" ? "loaderPhaseLabel" : page === "game" ? "gamePhaseLabel" : "foundationLabel")}</div>
+          <div className="eyebrow"><span className="eyebrow-square" /> {label(page === "loaders" ? "loaderPhaseLabel" : page === "game" ? "gamePhaseLabel" : page === "mods" ? "modsPhaseLabel" : page === "profiles" ? "profilesPhaseLabel" : "foundationLabel")}</div>
           <h1>{config ? label(config.title) : label("sectionSettingsTitle")}</h1>
           <p>{config ? label(config.body) : label("sectionSettingsBody")}</p>
         </div>
@@ -53,22 +82,12 @@ export function SectionPage({ page, runtime, label, isSavingLanguage, languageEr
           <GameSetup runtime={runtime} label={label} onSaved={onStatusChange} />
         ) : page === "loaders" ? (
           <LoaderControl initialStatus={loaderStatus} label={label} onStatusChange={onLoaderStatusChange} />
+        ) : page === "mods" ? (
+          <ModManager label={label} initialProfileId={modWorkspace?.selectedProfileId} onWorkspaceChange={onModWorkspaceChange} />
+        ) : page === "profiles" ? (
+          <ProfileManager label={label} loaderStatus={loaderStatus} onNavigateToMods={onNavigateToMods} onWorkspaceChange={onModWorkspaceChange} />
         ) : (
-          <section className="panel subsystem-panel">
-            <div className="panel-topline">
-              <span className="panel-index">{config.code}</span>
-              <span className="state-chip state-chip-muted"><span className="chip-dot" />{label("phaseNote")}</span>
-            </div>
-            <div className="subsystem-body">
-              <div className="subsystem-icon"><Construction size={27} strokeWidth={1.35} /></div>
-              <div>
-                <span className="micro-label">PHASE 1 / FOUNDATION</span>
-                <p>{label("phaseNote")}</p>
-              </div>
-            </div>
-            <div className="subsystem-foot"><Activity size={14} /> {label("notAvailable")}</div>
-            <div className="panel-corner" aria-hidden="true" />
-          </section>
+          <div />
         )
       ) : (
         <SettingsPanel

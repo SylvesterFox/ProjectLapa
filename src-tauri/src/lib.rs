@@ -3,6 +3,7 @@ mod core;
 mod game;
 mod loaders;
 mod logging;
+mod mods;
 mod storage;
 
 use tauri::Manager;
@@ -38,7 +39,19 @@ pub fn run() -> tauri::Result<()> {
             commands::loaders::get_loader_status,
             commands::loaders::prepare_bepinex_install,
             commands::loaders::install_bepinex,
-            commands::loaders::uninstall_bepinex
+            commands::loaders::uninstall_bepinex,
+            commands::mods::get_mod_workspace,
+            commands::mods::get_featured_mod_release,
+            commands::mods::install_featured_mod,
+            commands::mods::prepare_mod_import,
+            commands::mods::install_mod_import,
+            commands::mods::set_mod_enabled,
+            commands::mods::remove_mod,
+            commands::mods::create_profile,
+            commands::mods::update_profile,
+            commands::mods::activate_profile,
+            commands::mods::delete_profile,
+            commands::mods::apply_active_profile
         ])
         .run(tauri::generate_context!())
 }

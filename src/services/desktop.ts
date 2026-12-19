@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import type { ApplicationStatus, GameDiscovery, LoaderInstallPlan, LoaderProviderStatus, LoaderStatus } from "../types/application";
+import type { ApplicationStatus, DeploymentResult, FeaturedModRelease, GameDiscovery, LoaderInstallPlan, LoaderProviderStatus, LoaderStatus, ModImportPlan, ModWorkspace } from "../types/application";
 
 export function isDesktopRuntimeAvailable(): boolean {
   return isTauri();
@@ -74,4 +74,120 @@ export async function uninstallBepInEx(): Promise<LoaderProviderStatus> {
     throw new Error("Loader removal requires the desktop application.");
   }
   return invoke<LoaderProviderStatus>("uninstall_bepinex");
+}
+
+export async function chooseModArchive(): Promise<string | null> {
+  if (!isTauri()) {
+    throw new Error("Archive selection requires the desktop application.");
+  }
+  const selection = await open({
+    multiple: false,
+    directory: false,
+    title: "Select a mod ZIP archive",
+    filters: [{ name: "ZIP archive", extensions: ["zip"] }],
+  });
+  return typeof selection === "string" ? selection : null;
+}
+
+export async function loadModWorkspace(profileId?: string): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Mod management requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("get_mod_workspace", { selectedProfileId: profileId ?? null });
+}
+
+export async function getFeaturedModRelease(): Promise<FeaturedModRelease> {
+  if (!isTauri()) {
+    throw new Error("The featured mod catalogue requires the desktop application.");
+  }
+  return invoke<FeaturedModRelease>("get_featured_mod_release");
+}
+
+export async function installFeaturedMod(input: {
+  profileId: string;
+  expectedTag: string;
+  expectedSha256: string;
+}): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Mod downloads require the desktop application.");
+  }
+  return invoke<ModWorkspace>("install_featured_mod", input);
+}
+
+export async function prepareModImport(archivePath: string): Promise<ModImportPlan> {
+  if (!isTauri()) {
+    throw new Error("Mod archive inspection requires the desktop application.");
+  }
+  return invoke<ModImportPlan>("prepare_mod_import", { archivePath });
+}
+
+export async function installModImport(input: {
+  planId: string;
+  profileId: string;
+  name: string;
+  version: string | null;
+  author: string | null;
+  description: string;
+}): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Mod import requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("install_mod_import", input);
+}
+
+export async function setModEnabled(profileId: string, modId: string, enabled: boolean): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Mod profile changes require the desktop application.");
+  }
+  return invoke<ModWorkspace>("set_mod_enabled", { profileId, modId, enabled });
+}
+
+export async function removeMod(modId: string, selectedProfileId: string): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Mod removal requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("remove_mod", { modId, selectedProfileId });
+}
+
+export async function createProfile(input: {
+  name: string;
+  description: string;
+  copyFromProfileId: string | null;
+}): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Profile management requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("create_profile", input);
+}
+
+export async function updateProfile(input: {
+  profileId: string;
+  name: string;
+  description: string;
+}): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Profile management requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("update_profile", input);
+}
+
+export async function activateProfile(profileId: string): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Profile management requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("activate_profile", { profileId });
+}
+
+export async function deleteProfile(profileId: string): Promise<ModWorkspace> {
+  if (!isTauri()) {
+    throw new Error("Profile management requires the desktop application.");
+  }
+  return invoke<ModWorkspace>("delete_profile", { profileId });
+}
+
+export async function applyActiveProfile(profileId: string): Promise<DeploymentResult> {
+  if (!isTauri()) {
+    throw new Error("Applying a mod profile requires the desktop application.");
+  }
+  return invoke<DeploymentResult>("apply_active_profile", { profileId });
 }

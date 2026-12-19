@@ -5,13 +5,14 @@ import { Sidebar } from "./components/Sidebar";
 import { Overview } from "./features/overview/Overview";
 import { SectionPage } from "./features/SectionPage";
 import { translate, type Locale, type TranslationKey } from "./i18n/translations";
-import { loadApplicationStatus, loadLoaderStatus, saveLanguage } from "./services/desktop";
-import type { LoaderStatus, PageId, RuntimeState } from "./types/application";
+import { loadApplicationStatus, loadLoaderStatus, loadModWorkspace, saveLanguage } from "./services/desktop";
+import type { LoaderStatus, ModWorkspace, PageId, RuntimeState } from "./types/application";
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>("overview");
   const [runtime, setRuntime] = useState<RuntimeState>({ kind: "checking" });
   const [loaderStatus, setLoaderStatus] = useState<LoaderStatus | null>(null);
+  const [modWorkspace, setModWorkspace] = useState<ModWorkspace | null>(null);
   const [locale, setLocale] = useState<Locale>("en");
   const [isSavingLanguage, setIsSavingLanguage] = useState(false);
   const [languageError, setLanguageError] = useState(false);
@@ -29,6 +30,11 @@ export default function App() {
       } catch {
         setLoaderStatus(null);
       }
+      try {
+        setModWorkspace(await loadModWorkspace());
+      } catch {
+        setModWorkspace(null);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setRuntime(message.includes("desktop runtime is unavailable") ? { kind: "unavailable" } : { kind: "error", message });
@@ -44,6 +50,7 @@ export default function App() {
     const keys: Record<PageId, TranslationKey> = {
       overview: "navOverview",
       mods: "navMods",
+      downloads: "navDownloads",
       loaders: "navLoaders",
       profiles: "navProfiles",
       game: "navGame",
@@ -69,7 +76,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} runtime={runtime} loaderStatus={loaderStatus} label={label} onNavigate={setActivePage} />
+      <Sidebar activePage={activePage} runtime={runtime} loaderStatus={loaderStatus} modWorkspace={modWorkspace} label={label} onNavigate={setActivePage} />
       <main className="main-stage">
         <header className="topbar">
           <div className="breadcrumb"><span>UNKNOWN</span><ChevronDown size={13} /><strong>{pageTitle}</strong></div>
@@ -90,6 +97,7 @@ export default function App() {
                 key="overview"
                 runtime={runtime}
                 loaderStatus={loaderStatus}
+                modWorkspace={modWorkspace}
                 label={label}
                 onNavigate={setActivePage}
                 onRetry={() => void refreshStatus()}
@@ -106,6 +114,9 @@ export default function App() {
                 onStatusChange={(status) => setRuntime({ kind: "connected", status })}
                 loaderStatus={loaderStatus}
                 onLoaderStatusChange={setLoaderStatus}
+                modWorkspace={modWorkspace}
+                onModWorkspaceChange={setModWorkspace}
+                onNavigateToMods={() => setActivePage("mods")}
               />
             )}
           </AnimatePresence>

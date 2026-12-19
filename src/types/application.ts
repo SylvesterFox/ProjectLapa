@@ -66,10 +66,72 @@ export interface LoaderInstallPlan {
   isUpdate: boolean;
 }
 
+export interface ModRecord {
+  id: string;
+  name: string;
+  version: string | null;
+  author: string | null;
+  description: string;
+  source: string;
+  sourceArchive: string | null;
+  fileCount: number;
+  unpackedBytes: number;
+  importedAt: string | null;
+  enabled: boolean;
+}
+
+export interface ProfileRecord {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  modCount: number;
+  enabledModCount: number;
+  active: boolean;
+}
+
+export interface ModWorkspace {
+  activeProfileId: string;
+  selectedProfileId: string;
+  profiles: ProfileRecord[];
+  mods: ModRecord[];
+}
+
+export interface ModImportPlan {
+  planId: string;
+  archiveName: string;
+  defaultName: string;
+  archiveSha256: string;
+  fileCount: number;
+  unpackedBytes: number;
+  files: string[];
+  filesTruncated: boolean;
+}
+
+export interface DeploymentResult {
+  profileId: string;
+  profileName: string;
+  modCount: number;
+  fileCount: number;
+  backupSaved: boolean;
+}
+
+export interface FeaturedModRelease {
+  version: string;
+  tag: string;
+  assetName: string;
+  size: number;
+  sha256: string;
+  releaseUrl: string;
+  compatibility: string;
+  publishedAt: string;
+}
+
 export type RuntimeState =
   | { kind: "checking" }
   | { kind: "unavailable" }
   | { kind: "error"; message: string }
   | { kind: "connected"; status: ApplicationStatus };
 
-export type PageId = "overview" | "mods" | "loaders" | "profiles" | "game" | "settings";
+export type PageId = "overview" | "mods" | "downloads" | "loaders" | "profiles" | "game" | "settings";
