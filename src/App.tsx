@@ -5,12 +5,13 @@ import { Sidebar } from "./components/Sidebar";
 import { Overview } from "./features/overview/Overview";
 import { SectionPage } from "./features/SectionPage";
 import { translate, type Locale, type TranslationKey } from "./i18n/translations";
-import { loadApplicationStatus, saveLanguage } from "./services/desktop";
-import type { PageId, RuntimeState } from "./types/application";
+import { loadApplicationStatus, loadLoaderStatus, saveLanguage } from "./services/desktop";
+import type { LoaderStatus, PageId, RuntimeState } from "./types/application";
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>("overview");
   const [runtime, setRuntime] = useState<RuntimeState>({ kind: "checking" });
+  const [loaderStatus, setLoaderStatus] = useState<LoaderStatus | null>(null);
   const [locale, setLocale] = useState<Locale>("en");
   const [isSavingLanguage, setIsSavingLanguage] = useState(false);
   const [languageError, setLanguageError] = useState(false);
@@ -23,6 +24,11 @@ export default function App() {
       const status = await loadApplicationStatus();
       setLocale(status.language);
       setRuntime({ kind: "connected", status });
+      try {
+        setLoaderStatus(await loadLoaderStatus());
+      } catch {
+        setLoaderStatus(null);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setRuntime(message.includes("desktop runtime is unavailable") ? { kind: "unavailable" } : { kind: "error", message });
@@ -63,7 +69,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} runtime={runtime} label={label} onNavigate={setActivePage} />
+      <Sidebar activePage={activePage} runtime={runtime} loaderStatus={loaderStatus} label={label} onNavigate={setActivePage} />
       <main className="main-stage">
         <header className="topbar">
           <div className="breadcrumb"><span>UNKNOWN</span><ChevronDown size={13} /><strong>{pageTitle}</strong></div>
@@ -83,6 +89,7 @@ export default function App() {
               <Overview
                 key="overview"
                 runtime={runtime}
+                loaderStatus={loaderStatus}
                 label={label}
                 onNavigate={setActivePage}
                 onRetry={() => void refreshStatus()}
@@ -97,6 +104,8 @@ export default function App() {
                 languageError={languageError}
                 onLanguageChange={(language) => void handleLanguageChange(language)}
                 onStatusChange={(status) => setRuntime({ kind: "connected", status })}
+                loaderStatus={loaderStatus}
+                onLoaderStatusChange={setLoaderStatus}
               />
             )}
           </AnimatePresence>

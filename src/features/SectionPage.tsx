@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
 import { Activity, Construction } from "lucide-react";
-import type { ApplicationStatus, PageId, RuntimeState } from "../types/application";
+import type { ApplicationStatus, LoaderStatus, PageId, RuntimeState } from "../types/application";
 import type { TranslationKey } from "../i18n/translations";
 import { GameSetup } from "./game/GameSetup";
+import { LoaderControl } from "./loaders/LoaderControl";
 
 interface SectionPageProps {
   page: Exclude<PageId, "overview">;
@@ -12,6 +13,8 @@ interface SectionPageProps {
   languageError: boolean;
   onLanguageChange: (language: "en" | "ru") => void;
   onStatusChange: (status: ApplicationStatus) => void;
+  loaderStatus: LoaderStatus | null;
+  onLoaderStatusChange: (status: LoaderStatus) => void;
 }
 
 type SettingsPanelProps = Pick<
@@ -26,7 +29,7 @@ const sections: Record<Exclude<PageId, "overview" | "settings">, { title: Transl
   game: { title: "sectionGameTitle", body: "sectionGameBody", code: "GAME DETECTION" },
 };
 
-export function SectionPage({ page, runtime, label, isSavingLanguage, languageError, onLanguageChange, onStatusChange }: SectionPageProps) {
+export function SectionPage({ page, runtime, label, isSavingLanguage, languageError, onLanguageChange, onStatusChange, loaderStatus, onLoaderStatusChange }: SectionPageProps) {
   const config = page === "settings" ? undefined : sections[page];
 
   return (
@@ -38,7 +41,7 @@ export function SectionPage({ page, runtime, label, isSavingLanguage, languageEr
     >
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="eyebrow-square" /> {label("foundationLabel")}</div>
+          <div className="eyebrow"><span className="eyebrow-square" /> {label(page === "loaders" ? "loaderPhaseLabel" : page === "game" ? "gamePhaseLabel" : "foundationLabel")}</div>
           <h1>{config ? label(config.title) : label("sectionSettingsTitle")}</h1>
           <p>{config ? label(config.body) : label("sectionSettingsBody")}</p>
         </div>
@@ -48,6 +51,8 @@ export function SectionPage({ page, runtime, label, isSavingLanguage, languageEr
       {config ? (
         page === "game" ? (
           <GameSetup runtime={runtime} label={label} onSaved={onStatusChange} />
+        ) : page === "loaders" ? (
+          <LoaderControl initialStatus={loaderStatus} label={label} onStatusChange={onLoaderStatusChange} />
         ) : (
           <section className="panel subsystem-panel">
             <div className="panel-topline">

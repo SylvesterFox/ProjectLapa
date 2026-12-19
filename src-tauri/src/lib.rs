@@ -1,6 +1,7 @@
 mod commands;
 mod core;
 mod game;
+mod loaders;
 mod logging;
 mod storage;
 
@@ -33,7 +34,11 @@ pub fn run() -> tauri::Result<()> {
             commands::application::get_application_status,
             commands::application::set_language,
             commands::game::detect_game,
-            commands::game::set_game_path
+            commands::game::set_game_path,
+            commands::loaders::get_loader_status,
+            commands::loaders::prepare_bepinex_install,
+            commands::loaders::install_bepinex,
+            commands::loaders::uninstall_bepinex
         ])
         .run(tauri::generate_context!())
 }

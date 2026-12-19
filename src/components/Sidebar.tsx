@@ -8,12 +8,13 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { PageId, RuntimeState } from "../types/application";
+import type { LoaderStatus, PageId, RuntimeState } from "../types/application";
 import type { TranslationKey } from "../i18n/translations";
 
 interface SidebarProps {
   activePage: PageId;
   runtime: RuntimeState;
+  loaderStatus: LoaderStatus | null;
   label: (key: TranslationKey) => string;
   onNavigate: (page: PageId) => void;
 }
@@ -34,13 +35,22 @@ function connectionLabel(runtime: RuntimeState, label: SidebarProps["label"]): s
   return runtime.status.databaseReady ? label("statusReady") : label("statusWaiting");
 }
 
-export function Sidebar({ activePage, runtime, label, onNavigate }: SidebarProps) {
+export function Sidebar({ activePage, runtime, loaderStatus, label, onNavigate }: SidebarProps) {
   const isConnected = runtime.kind === "connected" && runtime.status.databaseReady;
   const gameState = runtime.kind === "connected"
     ? runtime.status.gamePath
       ? label(runtime.status.gamePathValid ? "gameVerified" : "gamePathInvalid")
       : label("statusUnconfigured")
     : label("statusNotScanned");
+  const loaderState = !loaderStatus
+    ? label("statusNotScanned")
+    : !loaderStatus.gameConfigured
+      ? label("loaderNeedsGame")
+      : loaderStatus.provider.installed
+        ? loaderStatus.provider.valid
+          ? loaderStatus.provider.version ?? label("loaderInstalled")
+          : label("loaderBroken")
+        : label("loaderAbsent");
 
   return (
     <aside className="sidebar">
@@ -90,7 +100,7 @@ export function Sidebar({ activePage, runtime, label, onNavigate }: SidebarProps
         </div>
         <div className="sidebar-state-row">
           <span>{label("sidebarLoader")}</span>
-          <span className="state-value">{label("statusNotScanned")}</span>
+          <span className="state-value">{loaderState}</span>
         </div>
         <div className="sidebar-version">
           <span>UNKNOWN / CU</span>

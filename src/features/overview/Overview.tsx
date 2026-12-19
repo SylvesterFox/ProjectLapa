@@ -1,18 +1,27 @@
 import { ArrowUpRight, Box, Check, ChevronRight, CircleAlert, FolderCog, Layers3, RadioTower } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import type { RuntimeState, PageId } from "../../types/application";
+import type { LoaderStatus, RuntimeState, PageId } from "../../types/application";
 import type { TranslationKey } from "../../i18n/translations";
 
 interface OverviewProps {
   runtime: RuntimeState;
+  loaderStatus: LoaderStatus | null;
   label: (key: TranslationKey) => string;
   onNavigate: (page: PageId) => void;
   onRetry: () => void;
 }
 
-export function Overview({ runtime, label, onNavigate, onRetry }: OverviewProps) {
+export function Overview({ runtime, loaderStatus, label, onNavigate, onRetry }: OverviewProps) {
   const status = runtime.kind === "connected" ? runtime.status : null;
+  const loader = loaderStatus?.provider;
+  const loaderStateKey = !loaderStatus?.gameConfigured
+    ? "loaderNeedsGame"
+    : loader?.installed
+      ? loader.valid
+        ? loader.managedByApp ? "loaderInstalled" : "loaderUnmanaged"
+        : "loaderBroken"
+      : "loaderAbsent";
 
   return (
     <motion.div
@@ -74,8 +83,8 @@ export function Overview({ runtime, label, onNavigate, onRetry }: OverviewProps)
             <div className="readout-icon"><Box size={22} strokeWidth={1.5} /></div>
             <div>
               <span className="micro-label">{label("loaderStatus")}</span>
-              <strong>{label("statusNotScanned")}</strong>
-              <span className="readout-note">{label("loaderPending")}</span>
+              <strong>{label(loaderStatus ? loaderStateKey : "statusNotScanned")}</strong>
+              <span className="readout-note">{loader?.version ? "BepInEx " + loader.version : loaderStatus?.runtime ? label(loaderStatus.runtime.runtime === "mono" ? "runtimeMono" : loaderStatus.runtime.runtime === "il2cpp" ? "runtimeIl2Cpp" : loaderStatus.runtime.runtime === "ambiguous" ? "runtimeAmbiguous" : "runtimeUnknown") : label("loaderPending")}</span>
             </div>
           </div>
           <div className="metric-grid">

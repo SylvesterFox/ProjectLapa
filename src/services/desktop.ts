@@ -1,7 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import type { ApplicationStatus } from "../types/application";
-import type { GameDiscovery } from "../types/application";
+import type { ApplicationStatus, GameDiscovery, LoaderInstallPlan, LoaderProviderStatus, LoaderStatus } from "../types/application";
 
 export function isDesktopRuntimeAvailable(): boolean {
   return isTauri();
@@ -47,4 +46,32 @@ export async function saveGameDirectory(path: string): Promise<ApplicationStatus
     throw new Error("Game installation settings require the desktop application.");
   }
   return invoke<ApplicationStatus>("set_game_path", { path });
+}
+
+export async function loadLoaderStatus(): Promise<LoaderStatus> {
+  if (!isTauri()) {
+    throw new Error("Loader detection requires the desktop application.");
+  }
+  return invoke<LoaderStatus>("get_loader_status");
+}
+
+export async function prepareBepInExInstall(): Promise<LoaderInstallPlan> {
+  if (!isTauri()) {
+    throw new Error("Loader installation requires the desktop application.");
+  }
+  return invoke<LoaderInstallPlan>("prepare_bepinex_install");
+}
+
+export async function installBepInEx(planId: string): Promise<LoaderProviderStatus> {
+  if (!isTauri()) {
+    throw new Error("Loader installation requires the desktop application.");
+  }
+  return invoke<LoaderProviderStatus>("install_bepinex", { planId });
+}
+
+export async function uninstallBepInEx(): Promise<LoaderProviderStatus> {
+  if (!isTauri()) {
+    throw new Error("Loader removal requires the desktop application.");
+  }
+  return invoke<LoaderProviderStatus>("uninstall_bepinex");
 }
