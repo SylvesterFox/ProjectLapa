@@ -54,6 +54,10 @@ npm run tauri build
 
 Для запуска только frontend в браузере используйте `npm run dev`. Поиск Steam, системный диалог папки и локальная база работают только внутри Tauri-приложения.
 
+## Автоматическая сборка GitHub Actions
+
+Workflow [.github/workflows/windows-build.yml](.github/workflows/windows-build.yml) запускается после каждого push в `main`, для pull request в `main` и вручную через **Actions → Windows Build → Run workflow**. Он проверяет frontend и Rust, запускает Rust-тесты и собирает Windows установщики MSI и NSIS. Готовые файлы прикрепляются к запуску workflow как artifact `unknown-cu-windows-<commit>` на 14 дней; GitHub Release автоматически не создаётся.
+
 ## Сборка на Linux
 
 Лог `x86_64-unknown-linux-gnu` означает, что Cargo собирает Linux-версию приложения. Для разработки на Ubuntu/Debian установите системные библиотеки Tauri и `pkg-config`:
