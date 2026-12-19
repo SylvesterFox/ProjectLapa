@@ -8,13 +8,29 @@ mod storage;
 
 use tauri::Manager;
 
+fn application_data_dir(app: &tauri::AppHandle) -> tauri::Result<std::path::PathBuf> {
+    if cfg!(feature = "portable") {
+        let executable = std::env::current_exe()?;
+        let executable_dir = executable.parent().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "the application executable has no parent directory",
+            )
+        })?;
+
+        Ok(executable_dir.join("portable-data"))
+    } else {
+        app.path().app_data_dir()
+    }
+}
+
 pub fn run() -> tauri::Result<()> {
     logging::initialize();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let app_data_dir = app.path().app_data_dir()?;
+            let app_data_dir = application_data_dir(&app.handle())?;
             std::fs::create_dir_all(&app_data_dir)?;
 
             let database_path = app_data_dir.join("unknown.sqlite3");

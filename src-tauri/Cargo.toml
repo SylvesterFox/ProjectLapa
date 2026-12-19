@@ -5,6 +5,10 @@ description = "A local mod management terminal for Casualties: Unknown"
 authors = ["UNKNOWN"]
 edition = "2021"
 
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+portable = ["custom-protocol"]
+
 [lib]
 name = "unknown_cu_mod_manager_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]

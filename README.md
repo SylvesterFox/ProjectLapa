@@ -52,11 +52,29 @@ npm run tauri build
 
 `npm run build` проверяет TypeScript и собирает frontend. `cargo test` запускает Rust-тесты. `npm run tauri build` собирает Windows-пакеты MSI и NSIS, указанные в `src-tauri/tauri.conf.json`. Результаты Tauri помещает в `src-tauri/target/release/bundle/`.
 
+Для локальной портативной сборки сначала соберите frontend, затем выполните в Windows PowerShell:
+
+```powershell
+npm ci
+npm run build
+cargo build --manifest-path src-tauri/Cargo.toml --bin unknown-cu-mod-manager --release --features portable --target-dir src-tauri/target/portable
+New-Item -ItemType Directory -Force portable-package | Out-Null
+Copy-Item src-tauri/target/portable/release/unknown-cu-mod-manager.exe portable-package/UNKNOWN-CU-Portable.exe
+@(
+  "UNKNOWN / CU Mod Manager - portable build"
+  "Extract this folder and run UNKNOWN-CU-Portable.exe. Keep portable-data beside the executable."
+  "Microsoft Edge WebView2 Runtime must already be available in Windows."
+) | Set-Content -Encoding utf8 portable-package/README.txt
+Compress-Archive -Path portable-package/* -DestinationPath unknown-cu-portable.zip -Force
+```
+
+Распакуйте ZIP и запускайте `UNKNOWN-CU-Portable.exe` из этой папки. Приложение создаст рядом `portable-data` и будет хранить там базу, профили, моды, кэш, резервные копии и логи. Для обновления заменяйте EXE, сохраняя `portable-data`; вся папка должна быть доступна для записи. Портативный архив не устанавливает WebView2: в Windows должен быть доступен [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
 Для запуска только frontend в браузере используйте `npm run dev`. Поиск Steam, системный диалог папки и локальная база работают только внутри Tauri-приложения.
 
 ## Автоматическая сборка GitHub Actions
 
-Workflow [.github/workflows/windows-build.yml](.github/workflows/windows-build.yml) запускается после каждого push в `main`, для pull request в `main` и вручную через **Actions → Windows Build → Run workflow**. Он проверяет frontend и Rust, запускает Rust-тесты и собирает Windows установщики MSI и NSIS. При push в `main` workflow также создаёт prerelease с тегом `main-<commit>` и прикладывает к нему установщики. Скачать их можно со страницы **Releases**, выбрав последний prerelease. CI artifact `unknown-cu-windows-<commit>` также доступен в запуске workflow 14 дней. Pull request и ручные запуски не публикуют релиз.
+Workflow [.github/workflows/windows-build.yml](.github/workflows/windows-build.yml) запускается после каждого push в `main`, для pull request в `main` и вручную через **Actions → Windows Build → Run workflow**. Он проверяет frontend и Rust, запускает Rust-тесты и собирает Windows установщики MSI и NSIS, а также портативный ZIP. При push в `main` workflow создаёт prerelease с тегом `main-<commit>` и прикладывает к нему все три варианта. Скачать их можно со страницы **Releases**, выбрав последний prerelease. CI artifact `unknown-cu-windows-<commit>` также доступен в запуске workflow 14 дней. Pull request и ручные запуски не публикуют релиз.
 
 ## Сборка на Linux
 

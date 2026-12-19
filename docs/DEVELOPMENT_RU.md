@@ -61,6 +61,15 @@ npm run tauri build
 
 Tauri собирает пакеты в `src-tauri/target/release/bundle/`. Для Windows проект настроен на MSI и NSIS.
 
+Портативная конфигурация собирается отдельно, чтобы не перезаписывать обычный EXE установщика:
+
+```powershell
+npm run build
+cargo build --manifest-path src-tauri/Cargo.toml --bin unknown-cu-mod-manager --release --features portable --target-dir src-tauri/target/portable
+```
+
+Feature `portable` включает Tauri custom protocol и направляет всё хранилище приложения в `portable-data` рядом с EXE. Не переносите EXE отдельно от этой папки. В GitHub Actions бинарник собирается в отдельный target после MSI/NSIS и публикуется ZIP-архивом. Портативный вариант не ставит WebView2; это требование системы Windows.
+
 ## 2. Как сейчас устроено обнаружение игры
 
 Поддерживаемая игра определена по Steam App ID `4576490`; проверяемый исполняемый файл — `CasualtiesUnknown.exe`. Игра отображается в Steam под названием Casualties: Unknown. В README приведены ссылки на Steam и SteamDB, где можно сверить эти идентификаторы.

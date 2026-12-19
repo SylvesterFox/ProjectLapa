@@ -48,6 +48,34 @@ jobs:
       - name: Build Windows installers
         run: npm run tauri build
 
+      - name: Build portable Windows executable
+        run: >-
+          cargo build --manifest-path src-tauri/Cargo.toml --bin unknown-cu-mod-manager
+          --release --features portable --target-dir src-tauri/target/portable
+
+      - name: Package portable Windows build
+        shell: pwsh
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          $packageDirectory = "src-tauri/target/portable-package"
+          New-Item -ItemType Directory -Force $packageDirectory | Out-Null
+          Copy-Item "src-tauri/target/portable/release/unknown-cu-mod-manager.exe" `
+            "$packageDirectory/UNKNOWN-CU-Portable.exe"
+          @(
+            "UNKNOWN / CU Mod Manager - portable build"
+            ""
+            "Extract this folder and run UNKNOWN-CU-Portable.exe. The app stores its"
+            "database, profiles, mod library, backups, cache, and logs in the"
+            "portable-data folder beside the executable. Keep that folder when"
+            "updating the executable, and keep the whole folder writable."
+            ""
+            "This build does not install WebView2. Windows must already have the"
+            "Microsoft Edge WebView2 Runtime available."
+          ) | Set-Content -Encoding utf8 "$packageDirectory/README.txt"
+          $archivePath = "src-tauri/target/release/bundle/unknown-cu-portable-$env:RELEASE_SHA.zip"
+          Compress-Archive -Path "$packageDirectory/*" -DestinationPath $archivePath -Force
+
       - name: Upload Windows installers
         uses: actions/upload-artifact@v7
         with:
@@ -55,6 +83,7 @@ jobs:
           path: |
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/unknown-cu-portable-${{ github.sha }}.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -75,3 +104,4 @@ jobs:
           files: |
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/unknown-cu-portable-${{ github.sha }}.zip
