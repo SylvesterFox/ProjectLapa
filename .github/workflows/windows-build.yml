@@ -10,11 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-
-concurrency:
-  group: windows-build-${{ github.ref }}
-  cancel-in-progress: true
+  contents: write
 
 jobs:
   build:
@@ -61,3 +57,21 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish commit prerelease
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: main-${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          name: Main build ${{ github.sha }}
+          body: |
+            Automated prerelease built from the `main` branch.
+
+            Commit: `${{ github.sha }}`
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe

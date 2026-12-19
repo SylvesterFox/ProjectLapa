@@ -56,7 +56,7 @@ npm run tauri build
 
 ## Автоматическая сборка GitHub Actions
 
-Workflow [.github/workflows/windows-build.yml](.github/workflows/windows-build.yml) запускается после каждого push в `main`, для pull request в `main` и вручную через **Actions → Windows Build → Run workflow**. Он проверяет frontend и Rust, запускает Rust-тесты и собирает Windows установщики MSI и NSIS. Готовые файлы прикрепляются к запуску workflow как artifact `unknown-cu-windows-<commit>` на 14 дней; GitHub Release автоматически не создаётся.
+Workflow [.github/workflows/windows-build.yml](.github/workflows/windows-build.yml) запускается после каждого push в `main`, для pull request в `main` и вручную через **Actions → Windows Build → Run workflow**. Он проверяет frontend и Rust, запускает Rust-тесты и собирает Windows установщики MSI и NSIS. При push в `main` workflow также создаёт prerelease с тегом `main-<commit>` и прикладывает к нему установщики. Скачать их можно со страницы **Releases**, выбрав последний prerelease. CI artifact `unknown-cu-windows-<commit>` также доступен в запуске workflow 14 дней. Pull request и ручные запуски не публикуют релиз.
 
 ## Сборка на Linux
 
